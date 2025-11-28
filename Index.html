@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Light for All: Interactive Project Pitch</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+
+    <!-- Chosen Palette: Warm Neutrals & Solar Accents -->
+    <!-- Palette Name: 'Saharan Dawn' -->
+    <!-- Colors: 
+         Background: Stone-50 (#fafaf9)
+         Primary Text: Slate-800 (#1e293b)
+         Accent: Amber-500 (#f59e0b) - Solar energy
+         Secondary Accent: Emerald-600 (#059669) - Sustainable/Growth
+         Dark Background: Slate-900 (#0f172a)
+    -->
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #fafaf9; /* Stone-50 */
+            color: #1e293b; /* Slate-800 */
+        }
+
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        /* Chart Container Styling - MANDATORY */
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px; /* max-w-2xl equivalent logic */
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.8s ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .feature-card {
+            transition: all 0.3s ease;
+        }
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        .timeline-connector {
+            position: absolute;
+            left: 50%;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background-color: #e2e8f0;
+            transform: translateX(-50%);
+            z-index: 0;
+        }
+    </style>
+
+    <!-- Application Structure Plan: 
+         I designed a "Digital Pitch Deck" structure that mirrors the narrative arc of the Video Production Sheet.
+         1. Hero Section: Sets the emotional tone (Video Segment I).
+         2. The Crisis Dashboard: Data visualization of the problem and cost (Video Segments I & II).
+         3. The Solution Explorer: Interactive tabs detailing the Microkit (Video Segment III).
+         4. Impact Simulator: Focuses on beneficiaries (Video Segment IV).
+         5. The Ask & Roadmap: Financials and timeline (Video Segment V).
+         
+         Why this structure? It converts a linear video script into a non-linear explorative experience. 
+         Users can linger on the data (Cost Analysis) or explore the product specs at their own pace, 
+         which isn't possible in a 70-second video.
+    -->
+
+    <!-- Visualization & Content Choices:
+         1. Problem Stats: Big Numbers + Contextual Text. Goal: Inform/Shock.
+         2. Cost Analysis: Grouped Bar Chart (Chart.js). Goal: Compare. Compares Generator vs Kerosene vs Solar to justify the "Affordability" claim.
+         3. Solution: Interactive Icon Grid. Goal: Inform/Change. Users click icons (Panel, Battery) to see details. Replaces video footage.
+         4. Impact: Card Grid with "Outcome" highlights. Goal: Relationships. Connects features to human benefit.
+         5. Grant Utilization: Doughnut Chart (Chart.js). Goal: Inform/Trust. Shows exactly where the money goes (50% Manufacturing).
+         6. Timeline: Vertical layout with icons. Goal: Change/Process. Shows the rollout plan.
+         
+         Confirming NO SVG graphics used. NO Mermaid JS used. All visual elements are FontAwesome icons or Canvas charts.
+    -->
+
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+</head>
+<body class="antialiased selection:bg-amber-100 selection:text-amber-900">
+
+    <!-- Navigation -->
+    <nav class="sticky top-0 z-50 bg-stone-50/90 backdrop-blur-md border-b border-stone-200 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-sun text-amber-500 text-2xl"></i>
+                    <span class="font-bold text-xl tracking-tight text-slate-800">Light for All</span>
+                </div>
+                <div class="hidden md:flex space-x-8">
+                    <button onclick="scrollToSection('problem')" class="text-slate-600 hover:text-amber-600 font-medium transition">The Problem</button>
+                    <button onclick="scrollToSection('solution')" class="text-slate-600 hover:text-amber-600 font-medium transition">The Solution</button>
+                    <button onclick="scrollToSection('impact')" class="text-slate-600 hover:text-amber-600 font-medium transition">Impact</button>
+                    <button onclick="scrollToSection('ask')" class="px-4 py-2 bg-slate-900 text-white rounded-lg hover:bg-slate-800 transition shadow-md">Grant Data</button>
+                </div>
+                <!-- Mobile Menu Button (Functional logic simplified for SPA) -->
+                <div class="md:hidden">
+                    <button id="mobile-menu-btn" class="text-slate-600 hover:text-slate-900">
+                        <i class="fa-solid fa-bars text-2xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- Mobile Menu (Hidden by default) -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-b border-stone-200">
+            <div class="px-2 pt-2 pb-3 space-y-1">
+                <button onclick="scrollToSection('problem')" class="block px-3 py-2 rounded-md text-base font-medium text-slate-700 hover:bg-stone-100 w-full text-left">The Problem</button>
+                <button onclick="scrollToSection('solution')" class="block px-3 py-2 rounded-md text-base font-medium text-slate-700 hover:bg-stone-100 w-full text-left">The Solution</button>
+                <button onclick="scrollToSection('impact')" class="block px-3 py-2 rounded-md text-base font-medium text-slate-700 hover:bg-stone-100 w-full text-left">Impact</button>
+                <button onclick="scrollToSection('ask')" class="block px-3 py-2 rounded-md text-base font-medium text-amber-600 hover:bg-stone-100 w-full text-left">Grant Data</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="relative bg-slate-900 text-white overflow-hidden">
+        <div class="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?q=80&w=2070&auto=format&fit=crop')] bg-cover bg-center opacity-20"></div>
+        <div class="absolute inset-0 bg-gradient-to-t from-slate-900 via-slate-900/80 to-transparent"></div>
+        
+        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 md:py-32 flex flex-col items-center text-center fade-in">
+            <span class="inline-block py-1 px-3 rounded-full bg-amber-500/20 text-amber-400 text-sm font-semibold mb-6 border border-amber-500/30">
+                Grant Proposal: Project Nigeria
+            </span>
+            <h1 class="text-4xl md:text-6xl font-bold mb-6 tracking-tight leading-tight">
+                The Promise of Tomorrow <br>
+                <span class="text-amber-500">Starts Tonight</span>
+            </h1>
+            <p class="max-w-2xl text-lg md:text-xl text-slate-300 mb-10 leading-relaxed">
+                "For over 85 million people, night is swallowed by darkness." <br>
+                We are proposing affordable solar microkits to end energy poverty, improve education, and ensure safety.
+            </p>
+            <div class="flex flex-col sm:flex-row gap-4">
+                <button onclick="scrollToSection('problem')" class="px-8 py-3 bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold rounded-lg shadow-lg shadow-amber-500/20 transition transform hover:scale-105">
+                    Explore the Crisis
+                </button>
+                <button onclick="scrollToSection('solution')" class="px-8 py-3 bg-transparent border border-slate-500 hover:border-white text-white font-medium rounded-lg transition">
+                    View Solution
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main>
+
+        <!-- Section 1: The Problem & Cost (Dashboard Layout) -->
+        <section id="problem" class="py-20 bg-stone-50">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="mb-12 text-center">
+                    <h2 class="text-3xl font-bold text-slate-800 mb-4">A Nation in Darkness</h2>
+                    <p class="text-slate-600 max-w-2xl mx-auto">
+                        This section analyzes the current state of energy poverty in Nigeria as detailed in the video production script (0:00-0:25), highlighting the scale of the problem and the economic burden of current alternatives.
+                    </p>
+                </div>
+
+                <!-- Bento Grid Layout for Data -->
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-6">
+                    
+                    <!-- Stat Card 1 -->
+                    <div class="md:col-span-4 bg-white p-6 rounded-2xl shadow-sm border border-stone-100 flex flex-col justify-center items-center text-center feature-card">
+                        <div class="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center mb-4 text-slate-600">
+                            <i class="fa-solid fa-users-slash text-2xl"></i>
+                        </div>
+                        <h3 class="text-5xl font-bold text-slate-900 mb-2">85M</h3>
+                        <p class="text-slate-500 font-medium uppercase tracking-wide text-sm">Nigerians Living Off-Grid</p>
+                        <p class="mt-4 text-sm text-slate-400 italic">"Productivity stops. Safety is compromised."</p>
+                    </div>
+
+                    <!-- Stat Card 2 -->
+                    <div class="md:col-span-8 bg-white p-6 rounded-2xl shadow-sm border border-stone-100 feature-card">
+                        <div class="flex justify-between items-center mb-6">
+                            <h3 class="text-xl font-bold text-slate-800">The High Cost of Alternatives</h3>
+                            <div class="text-sm text-slate-500 bg-stone-100 px-3 py-1 rounded-full">
+                                <i class="fa-solid fa-chart-bar mr-1"></i> Annual Cost (USD Estimate)
+                            </div>
+                        </div>
+                        <!-- Chart Container -->
+                        <div class="chart-container">
+                            <canvas id="costComparisonChart"></canvas>
+                        </div>
+                        <p class="mt-4 text-sm text-slate-500 text-center">
+                            *Petrol generators and kerosene are expensive, polluting, and dangerous. Solar is a one-time low cost.
+                        </p>
+                    </div>
+
+                    <!-- Context Card: Health -->
+                    <div class="md:col-span-6 bg-rose-50 p-6 rounded-2xl border border-rose-100 feature-card">
+                        <div class="flex items-start gap-4">
+                            <div class="mt-1 bg-rose-200 text-rose-700 p-3 rounded-lg">
+                                <i class="fa-solid fa-lungs-virus text-xl"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-rose-900 text-lg mb-2">Health Hazard</h4>
+                                <p class="text-rose-800/80">
+                                    "Kerosene lamps fill homes with toxic fumes." Respiratory issues are rampant in off-grid communities due to indoor smoke inhalation from open flames.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Context Card: Fire Safety -->
+                    <div class="md:col-span-6 bg-orange-50 p-6 rounded-2xl border border-orange-100 feature-card">
+                        <div class="flex items-start gap-4">
+                            <div class="mt-1 bg-orange-200 text-orange-700 p-3 rounded-lg">
+                                <i class="fa-solid fa-fire text-xl"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-orange-900 text-lg mb-2">Fire Risk</h4>
+                                <p class="text-orange-800/80">
+                                    "A constant risk of fire." Candles and kerosene lamps in thatched homes are a leading cause of accidental house fires in rural areas.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 2: The Solution (Interactive) -->
+        <section id="solution" class="py-20 bg-white">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-16">
+                    <span class="text-amber-500 font-bold tracking-wider uppercase text-sm">The Intervention</span>
+                    <h2 class="text-3xl md:text-4xl font-bold text-slate-900 mt-2">Light for All Solar Microkit</h2>
+                    <p class="text-slate-600 mt-4 max-w-2xl mx-auto">
+                        Engineered for the Nigerian reality. A plug-and-play solution designed to provide safety, opportunity, and connectivity. Click the components below to explore specifications.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                    
+                    <!-- Left: Interactive Visual Representation -->
+                    <div class="relative bg-stone-50 rounded-3xl p-10 border border-stone-200 shadow-inner h-96 flex items-center justify-center">
+                        <!-- Connecting Lines (CSS Visuals) -->
+                        <div class="absolute w-full h-1 bg-stone-300 top-1/2 left-0 z-0"></div>
+                        
+                        <!-- Component Buttons -->
+                        <div class="relative z-10 w-full flex justify-between px-4">
+                            <!-- Panel -->
+                            <button onclick="updateSolution('panel')" class="solution-btn group flex flex-col items-center gap-3 transition focus:outline-none">
+                                <div class="w-20 h-20 bg-white border-2 border-slate-200 rounded-xl flex items-center justify-center shadow-lg group-hover:border-amber-500 group-hover:scale-110 transition duration-300">
+                                    <i class="fa-solid fa-solar-panel text-3xl text-slate-700 group-hover:text-amber-500"></i>
+                                </div>
+                                <span class="font-bold text-slate-700 group-hover:text-amber-600">Solar Panel</span>
+                            </button>
+
+                            <!-- Battery Unit -->
+                            <button onclick="updateSolution('battery')" class="solution-btn group flex flex-col items-center gap-3 transition focus:outline-none">
+                                <div class="w-24 h-24 bg-slate-800 border-4 border-amber-400 rounded-xl flex items-center justify-center shadow-xl group-hover:scale-110 transition duration-300 relative">
+                                    <i class="fa-solid fa-car-battery text-3xl text-white"></i>
+                                    <div class="absolute -top-2 -right-2 bg-green-500 w-4 h-4 rounded-full border-2 border-white"></div>
+                                </div>
+                                <span class="font-bold text-slate-700 group-hover:text-amber-600">Control Unit</span>
+                            </button>
+
+                            <!-- Bulb/USB -->
+                            <button onclick="updateSolution('bulb')" class="solution-btn group flex flex-col items-center gap-3 transition focus:outline-none">
+                                <div class="w-20 h-20 bg-white border-2 border-slate-200 rounded-xl flex items-center justify-center shadow-lg group-hover:border-amber-500 group-hover:scale-110 transition duration-300">
+                                    <i class="fa-regular fa-lightbulb text-3xl text-slate-700 group-hover:text-amber-500"></i>
+                                </div>
+                                <span class="font-bold text-slate-700 group-hover:text-amber-600">Output</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Right: Dynamic Content Info Panel -->
+                    <div id="solution-content" class="bg-white p-8 rounded-2xl border border-stone-200 shadow-lg min-h-[300px] flex flex-col justify-center">
+                        <!-- Content injected via JS -->
+                        <div class="animate-pulse flex flex-col gap-4">
+                            <div class="h-4 bg-stone-200 rounded w-1/3"></div>
+                            <div class="h-6 bg-stone-200 rounded w-3/4"></div>
+                            <div class="h-4 bg-stone-200 rounded w-full"></div>
+                            <div class="h-4 bg-stone-200 rounded w-full"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 3: Impact (Grid) -->
+        <section id="impact" class="py-20 bg-stone-900 text-stone-100">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="mb-12">
+                    <h2 class="text-3xl font-bold text-white mb-4">Transformation: Who Benefits?</h2>
+                    <p class="text-stone-400">
+                        "Students gain hours of essential study time... Small business owners extend trading hours." (Video 0:40)
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <!-- Student Card -->
+                    <div class="bg-stone-800 p-8 rounded-2xl hover:bg-stone-700 transition duration-300 border border-stone-700 group">
+                        <div class="w-12 h-12 bg-blue-900/50 rounded-lg flex items-center justify-center mb-6 group-hover:bg-blue-600 transition">
+                            <i class="fa-solid fa-graduation-cap text-blue-400 text-xl group-hover:text-white"></i>
+                        </div>
+                        <h3 class="text-xl font-bold mb-3">Education</h3>
+                        <p class="text-stone-300 mb-4">
+                            Students in off-grid villages currently rely on candlelight. The Microkit provides 3x brighter light.
+                        </p>
+                        <div class="border-t border-stone-600 pt-4
